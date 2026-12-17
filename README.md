@@ -30,7 +30,9 @@ flowchart TD
 
 A prévia usa dados e identidade visual fictícios. Ela reúne os documentos por responsável, identifica o fornecedor e indica o atraso para ajudar na priorização da regularização.
 
-![Notificação fictícia com duas notas fiscais pendentes, fornecedores e prazos](docs/notificacao.png)
+Prévia de cobrança com o grupo Postado, a amostra de 20 documentos e a indicação do total da carteira fictícia.
+
+![Notificação fictícia com total de pendências e amostra de 20 documentos](docs/notificacao.png)
 
 ## Resultados alcançados
 
@@ -66,3 +68,9 @@ python -m unittest discover -s tests -v
 ```
 
 A amostra gera duas notificações e aponta três linhas com exceções. Veja o [HTML de exemplo](exemplos/notificacao.html).
+
+A evidência visual tem uma coleção sintética própria. Para regenerar o HTML, execute o comando abaixo na raiz do repositório.
+
+```sh
+python evidencia_email.py
+```
