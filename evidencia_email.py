@@ -48,7 +48,7 @@ FORNECEDORES = ("Terraclara Insumos Técnicos Ltda.", "Nascente Sul Montagens Lt
 PESSOAS = ("Marina Teixeira Fontoura", "Diego Ramos Valença", "Helena Brito Noronha")
 
 def registros():
-    corte = date(2027, 4, 21)
+    corte = date(2026, 4, 21)
     return [
         (674210 + i, 4172, 81245 + i * 13, FORNECEDORES[i % 4],
          ("Compras", "Contrato")[i % 2], PESSOAS[i % 3], data(corte - timedelta(days=8 + i % 15)))

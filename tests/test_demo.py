@@ -14,7 +14,7 @@ class DemoTest(unittest.TestCase):
         grupos, _ = processar(AMOSTRA, REFERENCIA)
         self.assertEqual(
             {pessoa: [nota for nota, _, _ in notas] for pessoa, notas in grupos.items()},
-            {"Ana Exemplo": ["NF-DEMO-101", "NF-DEMO-102"], "Bruno Modelo": ["NF-DEMO-103"]},
+            {"Ana Exemplo": ["81301", "81302"], "Bruno Modelo": ["81303"]},
         )
 
     def test_isola_data_invalida_e_conflitos(self):
