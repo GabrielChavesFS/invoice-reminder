@@ -5,7 +5,7 @@ from datetime import date
 from html import escape
 from pathlib import Path
 
-FIELDS = ("nota", "responsavel", "vencimento", "situacao")
+FIELDS = ("nota", "responsavel", "vencimento", "situacao", "fornecedor")
 
 
 def processar(origem, referencia):
@@ -19,7 +19,7 @@ def processar(origem, referencia):
             if None in linha or not all(valor and valor.strip() for valor in valores):
                 excecoes.append((leitor.line_num, "campos ausentes ou excedentes"))
                 continue
-            nota, responsavel, prazo, situacao = (valor.strip() for valor in valores)
+            nota, responsavel, prazo, situacao, fornecedor = (valor.strip() for valor in valores)
             try:
                 vencimento = date.fromisoformat(prazo)
                 if vencimento.isoformat() != prazo:
@@ -31,22 +31,22 @@ def processar(origem, referencia):
                 excecoes.append((leitor.line_num, "situação inválida"))
                 continue
             registros.setdefault(nota, {}).setdefault(
-                (responsavel, vencimento, situacao), leitor.line_num
+                (responsavel, vencimento, situacao, fornecedor), leitor.line_num
             )
     for nota, variantes in sorted(registros.items()):
         if len(variantes) > 1:
             excecoes.extend((linha, "nota com dados conflitantes") for linha in variantes.values())
             continue
-        responsavel, vencimento, situacao = next(iter(variantes))
+        responsavel, vencimento, situacao, fornecedor = next(iter(variantes))
         if situacao == "aberta" and vencimento < referencia:
-            grupos.setdefault(responsavel, []).append((nota, vencimento))
+            grupos.setdefault(responsavel, []).append((nota, vencimento, fornecedor))
     return grupos, sorted(excecoes)
 
 
 def renderizar(responsavel, pendencias, referencia):
     linhas = "".join(
-        f"<tr><td>{escape(nota)}</td><td>{prazo:%d/%m/%Y}</td>"
-        f"<td>{(referencia - prazo).days}</td></tr>" for nota, prazo in pendencias
+        f"<tr><td>{escape(nota)}</td><td>{escape(fornecedor)}</td><td>{prazo:%d/%m/%Y}</td>"
+        f"<td>{(referencia - prazo).days}</td></tr>" for nota, prazo, fornecedor in pendencias
     )
     return f"""<!doctype html>
 <html lang="pt-BR"><meta charset="utf-8"><title>Pendências de notas fiscais</title>
@@ -59,10 +59,10 @@ footer{{color:#466070;font-size:14px}}
 </style>
 <main><small>DEMONSTRAÇÃO · DADOS FICTÍCIOS</small>
 <h1>Pendências de notas fiscais</h1><p>Olá, {escape(responsavel)}.</p>
-<p>Em {referencia:%d/%m/%Y}, identificamos {len(pendencias)} nota(s) em aberto com prazo vencido. Confira os registros abaixo.</p>
-<table><thead><tr><th>Nota fiscal</th><th>Vencimento</th><th>Dias em atraso</th></tr></thead>
+<p>Em {referencia:%d/%m/%Y}, há <strong>{len(pendencias)}</strong> pendência(s) de postagem com prazo vencido.</p>
+<table><thead><tr><th>Nota fiscal</th><th>Fornecedor</th><th>Vencimento</th><th>Dias em atraso</th></tr></thead>
 <tbody>{linhas}</tbody></table>
-<footer>Prévia gerada localmente para o portfólio.</footer></main></html>
+<p>Confira os documentos listados e priorize a regularização dos prazos mais antigos.</p><footer>Prévia gerada localmente para o portfólio.</footer></main></html>
 """
 
 

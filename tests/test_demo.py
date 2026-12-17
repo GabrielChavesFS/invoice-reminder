@@ -13,7 +13,7 @@ class DemoTest(unittest.TestCase):
     def test_agrupa_filtra_e_deduplica(self):
         grupos, _ = processar(AMOSTRA, REFERENCIA)
         self.assertEqual(
-            {pessoa: [nota for nota, _ in notas] for pessoa, notas in grupos.items()},
+            {pessoa: [nota for nota, _, _ in notas] for pessoa, notas in grupos.items()},
             {"Ana Exemplo": ["NF-DEMO-101", "NF-DEMO-102"], "Bruno Modelo": ["NF-DEMO-103"]},
         )
 
@@ -22,9 +22,10 @@ class DemoTest(unittest.TestCase):
         self.assertEqual([linha for linha, _ in excecoes], [8, 9, 10])
 
     def test_escapa_dados_no_html(self):
-        html = renderizar("<Ana>", [("<nota>", REFERENCIA)], REFERENCIA)
+        html = renderizar("<Ana>", [("<nota>", REFERENCIA, "<fornecedor>")], REFERENCIA)
         self.assertIn("&lt;Ana&gt;", html)
         self.assertIn("&lt;nota&gt;", html)
+        self.assertIn("&lt;fornecedor&gt;", html)
 
     def test_gera_arquivos_repetiveis_em_pastas_novas(self):
         with tempfile.TemporaryDirectory() as pasta:
